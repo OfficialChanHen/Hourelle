@@ -7,6 +7,13 @@
 // onAuthStateChange listener then turns into the usual account-changed update
 // everywhere else in the app — the header, the menu, every page that reads
 // useAccount() repaints on its own.
+//
+// Signing out of an account (lib/session's signOut, signOutEverywhere) clears its
+// tokens but keeps its row — the way Google's switcher leaves a signed-out profile
+// in the picker rather than erasing it. It shows up here with no accessToken, and
+// switching to it falls straight through to a plain, pre-filled sign-in. The device's
+// memory of it is separate from the account itself: nothing here ever reaches another
+// device, and removing it (forgetKnownAccount) only ever touches this browser.
 
 import { supabase, backendOn } from './db'
 import { writeLocal } from './local'
@@ -18,8 +25,10 @@ export type KnownAccount = {
   email?: string
   color: Account['color']
   face?: Account['face']
-  accessToken: string
-  refreshToken: string
+  // present only while this account can be switched to instantly; absent once it
+  // has signed out (here, or everywhere) until it signs in again
+  accessToken?: string
+  refreshToken?: string
   lastUsed: number
 }
 
@@ -61,20 +70,35 @@ export function rememberKnownAccount(acc: Account, accessToken: string, refreshT
   writeAll(list.slice(0, MAX_ACCOUNTS))
 }
 
-/** Drop the device's shortcut to an account — its own sign-out, or its end. */
+/** This account just signed out — drop its tokens but keep it in the picker, signed
+ *  out, so it is still there to switch back to (a fresh sign-in, not an instant one). */
+export function clearKnownAccountSession(id: string): void {
+  if (typeof window === 'undefined') return
+  const list = readAll()
+  const i = list.findIndex((a) => a.id === id)
+  if (i === -1) return
+  list[i] = { ...list[i], accessToken: undefined, refreshToken: undefined }
+  writeAll(list)
+}
+
+/** Erase an account from this device's picker entirely — its own ask ("Remove this
+ *  account"), or the account itself ending. Unlike signing out, there is nothing
+ *  left to switch back to; it would need to be signed into again from scratch. */
 export function forgetKnownAccount(id: string): void {
   if (typeof window === 'undefined') return
   writeAll(readAll().filter((a) => a.id !== id))
 }
 
-/** Make a saved account the active one. Its tokens may since have been revoked —
- *  that account signed out, or ended — and then this fails and forgets it, so the
- *  caller can fall back to a plain sign-in. */
+/** Make a saved account the active one. Fails when it has no tokens (signed out) or
+ *  they were revoked elsewhere (that account signed out, or ended) — the second case
+ *  clears them the same way a sign-out would, rather than erasing the account from
+ *  the picker. Either way the caller falls back to a plain, pre-filled sign-in. */
 export async function switchToAccount(id: string): Promise<string | null> {
   if (!backendOn) return 'Switching accounts needs a backend.'
   const entry = readAll().find((a) => a.id === id)
   if (!entry) return 'That account is no longer on this device.'
+  if (!entry.accessToken || !entry.refreshToken) return 'Log in again to switch to this account.'
   const { error } = await supabase!.auth.setSession({ access_token: entry.accessToken, refresh_token: entry.refreshToken })
-  if (error) { forgetKnownAccount(id); return error.message }
+  if (error) { clearKnownAccountSession(id); return error.message }
   return null
 }

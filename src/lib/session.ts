@@ -10,7 +10,7 @@
 import { supabase, backendOn, keptError } from './db'
 import { resetAppearance, resetHints, setTourWanted } from './prefs'
 import { forgetPlan } from './plan'
-import { forgetKnownAccount, rememberKnownAccount } from './accounts'
+import { clearKnownAccountSession, forgetKnownAccount, rememberKnownAccount } from './accounts'
 import type { PersonColor } from './colors'
 import { cleanFace, type Face } from './faces'
 import { passwordProblem } from './password'
@@ -368,7 +368,9 @@ export async function signOutEverywhere(): Promise<string | null> {
   const { error } = await supabase!.auth.signOut({ scope: 'global' })
   if (error) return error.message
   authGen++; writeCache(STUB)
-  forgetKnownAccount(id)
+  // the account is still real, just signed out everywhere — it stays in this
+  // device's switcher, signed out, rather than disappearing from it too
+  clearKnownAccountSession(id)
   return null
 }
 
@@ -597,9 +599,19 @@ export async function signOut(): Promise<void> {
   const id = readCache().id
   await supabase!.auth.signOut()
   authGen++; writeCache(STUB)
-  // the default scope revokes the refresh token everywhere, this device included,
-  // so the switcher entry would only ever fail from here on — drop it rather than
-  // leave a dead shortcut behind
+  // stays in the switcher, signed out — like Google's picker, a quick way back
+  // that still needs a real sign-in, not an instant one
+  clearKnownAccountSession(id)
+}
+
+/** "Remove this account" — unlike a plain log-out, this forgets it on this device
+ *  entirely rather than leaving it in the switcher signed out. Only offered once
+ *  there is at least one other account here to fall back to. */
+export async function removeAccountFromDevice(): Promise<void> {
+  if (!backendOn) return
+  const id = readCache().id
+  await supabase!.auth.signOut()
+  authGen++; writeCache(STUB)
   forgetKnownAccount(id)
 }
 
