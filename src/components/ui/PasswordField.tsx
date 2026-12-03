@@ -11,11 +11,12 @@
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 
-export function PasswordField({ id, label, value, onChange, autoComplete, invalid, hint, right }: {
+export function PasswordField({ id, label, value, onChange, onBlur, autoComplete, invalid, hint, right }: {
   id: string
   label: string
   value: string
   onChange: (v: string) => void
+  onBlur?: () => void
   autoComplete: 'current-password' | 'new-password' | 'off'
   invalid?: boolean
   hint?: React.ReactNode
@@ -40,7 +41,7 @@ export function PasswordField({ id, label, value, onChange, autoComplete, invali
           aria-describedby={[caps && `${id}-caps`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined}
           onChange={(e) => onChange(e.target.value)}
           onKeyUp={(e) => setCaps(e.getModifierState?.('CapsLock') ?? false)}
-          onBlur={() => setCaps(false)}
+          onBlur={() => { setCaps(false); onBlur?.() }}
           className={`h-11 w-full rounded-[10px] border bg-s0 pl-3.5 pr-12 text-[14px] outline-none ${
             invalid ? 'border-brick focus:border-brick' : 'border-border focus:border-accent'
           }`}

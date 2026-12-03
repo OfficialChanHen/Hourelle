@@ -13,7 +13,8 @@ import { EMAIL_TAKEN, hasSession, recordLegalAcceptance, resendSignupCode, sendP
 import { verifyHref } from '@/lib/verify-code'
 import { LegalGate, LegalSheet } from '@/components/LegalGate'
 import { LEGAL_VERSION, type LegalKey } from '@/content/legal'
-import { passwordOk } from '@/lib/password'
+import { isEmail } from '@/lib/forgiving'
+import { passwordProblem } from '@/lib/password'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { PasswordRules } from '@/components/ui/PasswordRules'
 import { Wordmark } from '@/components/ui/Wordmark'
@@ -62,7 +63,7 @@ type Mode = 'in' | 'up' | 'forgot'
 
 const COPY: Record<Mode, { title: string; sub: string; action: string }> = {
   in: { title: 'Welcome back', sub: 'Log in to keep planning together.', action: 'Log in' },
-  up: { title: 'Sign up', sub: 'It takes a minute, and your plans follow you everywhere.', action: 'Sign up' },
+  up: { title: 'Sign up', sub: 'It takes a minute, and your plans follow you everywhere.', action: 'Continue' },
   forgot: { title: 'Reset your password', sub: 'We will email you a link to set a new one.', action: 'Send the link' },
 }
 
@@ -90,16 +91,23 @@ function SignInForm() {
   const invite = useSyncExternalStore(noStore, lastInvite, () => null)
   const next = askedNext ?? invite ?? '/home'
   const [mode, setMode] = useState<Mode>(wanted === 'up' ? 'up' : 'in')
-  // sign-up only: both documents read to the end and both boxes ticked, then
-  // Continue; the rest of the form waits behind that step
+  // sign-up is two steps: account details first, then the two documents — read to
+  // the end and both boxes ticked — right before the account is actually created
+  const [step, setStep] = useState<'account' | 'legal'>('account')
   const [legalOk, setLegalOk] = useState(false)
-  const [agreed, setAgreed] = useState(false)
+  // set when Google/Microsoft was clicked before the documents were agreed to: the
+  // legal step's button finishes that sign-in instead of the email one
+  const [pendingOAuth, setPendingOAuth] = useState<'google' | 'microsoft' | null>(null)
   // a document opened from the "By continuing" line, over the form
   const [reading, setReading] = useState<LegalKey | null>(null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState(() => params.get('email') ?? '')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  // a field's problem stays quiet until its first blur, then updates live so
+  // correcting it clears the error right away instead of waiting for another blur
+  const [touched, setTouched] = useState<Partial<Record<'name' | 'email' | 'password' | 'confirm', boolean>>>({})
+  const [attempted, setAttempted] = useState(false) // a Continue click with something still wrong: show every error at once
   const [busy, setBusy] = useState<'google' | 'microsoft' | 'email' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null) // check your mail, in both senses
@@ -117,7 +125,15 @@ function SignInForm() {
 
   function go(next: Mode) {
     setMode(next); setError(null); setNote(null); setConfirm('')
+    setStep('account'); setPendingOAuth(null); setTouched({}); setAttempted(false)
     if (next === 'forgot') setPassword('')
+  }
+
+  async function clickOAuth(provider: 'google' | 'microsoft') {
+    // signing up: Google/Microsoft still needs the documents agreed to first, just
+    // not the typed fields — jump to the legal step and finish this once it is ticked
+    if (mode === 'up' && !legalOk) { setPendingOAuth(provider); setStep('legal'); return }
+    if (provider === 'google') await google(); else await microsoft()
   }
 
   async function google() {
@@ -134,6 +150,59 @@ function SignInForm() {
     if (err) { setError(err); setBusy(null) }
   }
 
+  // the first problem with a field, or null once it is fine — the same checks
+  // whether shown live, on blur, or on a Continue click
+  function nameError() { return name.trim() ? null : 'Enter your name.' }
+  function emailError() {
+    const v = email.trim()
+    if (!v) return 'Enter your email address.'
+    return isEmail(v) ? null : 'Enter a valid email address.'
+  }
+  function confirmError() {
+    if (!confirm) return 'Confirm your password.'
+    return confirm === password ? null : "Both passwords need to match."
+  }
+  function blur(field: 'name' | 'email' | 'password' | 'confirm') {
+    setTouched((t) => (t[field] ? t : { ...t, [field]: true }))
+  }
+  // a field's error only shows once it has been left once, or everything is showing
+  // after a failed Continue/submit — never while it is still being typed the first time
+  function shown(field: 'name' | 'email' | 'password' | 'confirm', err: string | null) {
+    return (touched[field] || attempted) ? err : null
+  }
+
+  async function doEmailSignup() {
+    setError(null); setBusy('email')
+    recordLegalAcceptance(LEGAL_VERSION)
+    const err = await signUpWithEmail(email.trim(), password, name)
+    if (err) { setError(err); setBusy(null); return }
+    // with email confirmation on, sign-up returns no session and the account is
+    // only real once the link is clicked; with it off, we are already signed in
+    // a fresh account goes through the welcome steps first, then on to wherever it was headed
+    // with it on, the code in the mail is typed on the next page
+    if (await hasSession()) router.replace(`/welcome?next=${encodeURIComponent(next)}`)
+    else router.push(`${verifyHref(email.trim(), next)}&sent=1`)
+  }
+
+  // sign-up, step one: the typed fields only check once Continue is pressed (or a
+  // field is left), never while a value is still being typed for the first time
+  async function continueAccount(e: React.FormEvent) {
+    e.preventDefault()
+    setAttempted(true)
+    if (nameError() || emailError() || passwordProblem(password) || confirmError()) return
+    // already agreed in an earlier pass through this form (e.g. after Back): no
+    // need to make them tick the same two boxes again
+    if (legalOk) { await doEmailSignup(); return }
+    setPendingOAuth(null)
+    setStep('legal')
+  }
+
+  // sign-up, step two: the documents are ticked, so finish whichever sign-in method asked for them
+  async function finishLegal() {
+    if (pendingOAuth) { await clickOAuth(pendingOAuth); return }
+    await doEmailSignup()
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError(null); setNote(null); setBusy('email')
@@ -144,20 +213,6 @@ function SignInForm() {
       if (err) { setError(err); return }
       // the same answer either way, so this never reveals who has an account
       setNote(`If ${email.trim()} has an account, a link to set a new password is on its way.`)
-      return
-    }
-
-    if (mode === 'up') {
-      if (!legalOk) { setError('Tick both boxes first: the Privacy Policy and the Terms and Conditions.'); setBusy(null); return }
-      recordLegalAcceptance(LEGAL_VERSION)
-      const err = await signUpWithEmail(email.trim(), password, name)
-      if (err) { setError(err); setBusy(null); return }
-      // with email confirmation on, sign-up returns no session and the account is
-      // only real once the link is clicked; with it off, we are already signed in
-      // a fresh account goes through the welcome steps first, then on to wherever it was headed
-      // with it on, the code in the mail is typed on the next page
-      if (await hasSession()) router.replace(`/welcome?next=${encodeURIComponent(next)}`)
-      else router.push(`${verifyHref(email.trim(), next)}&sent=1`)
       return
     }
 
@@ -176,17 +231,10 @@ function SignInForm() {
     router.replace(user && needsWelcome(user) ? `/welcome?next=${encodeURIComponent(next)}` : next)
   }
 
-  const strong = passwordOk(password)
-  // only speak up once there is something in the second box; scolding mid-word is noise
-  const mismatch = mode === 'up' && confirm.length > 0 && confirm !== password
-  const canSubmit =
-    mode === 'forgot' ? !!email.trim()
-      : mode === 'in' ? !!email.trim() && password.length > 0
-        : !!email.trim() && !!name.trim() && strong && confirm === password && legalOk
+  const canSubmit = mode === 'forgot' ? !!email.trim() : mode === 'in' ? !!email.trim() && password.length > 0 : true
 
   const copy = COPY[mode]
-  // sign-up opens on the two documents alone, so the boxes come before anything else
-  const terms = mode === 'up' && !agreed
+  const legalStep = mode === 'up' && step === 'legal'
 
   return (
     <div className="grid min-h-dvh place-items-center px-5 py-10">
@@ -201,76 +249,127 @@ function SignInForm() {
               <Wordmark className="text-[21px] tracking-[-0.01em]" />
             </Link>
 
-            <h1 className="mt-7 font-serif font-normal text-[31px] leading-[1.05] tracking-[-0.01em]">{copy.title}</h1>
-            <p className="mt-1.5 text-[13.5px] leading-[1.55] text-dim">{copy.sub}</p>
+            {mode === 'up' && (
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[.13em] text-faint">
+                Step {legalStep ? 2 : 1} of 2 · {legalStep ? 'Privacy & terms' : 'Account details'}
+              </p>
+            )}
+            <h1 className={`font-serif font-normal text-[31px] leading-[1.05] tracking-[-0.01em] ${mode === 'up' ? 'mt-1.5' : 'mt-7'}`}>{copy.title}</h1>
+            <p className="mt-1.5 text-[13.5px] leading-[1.55] text-dim">
+              {legalStep ? 'Last step. Read each one, then create your account.' : copy.sub}
+            </p>
 
-            {terms ? (
-              <div className="mt-6 flex flex-col gap-2">
+            {legalStep ? (
+              <div className="mt-6 flex flex-col gap-3">
+                <button
+                  type="button" onClick={() => setStep('account')}
+                  className="flex w-fit items-center gap-1.5 text-[12.5px] font-semibold text-dim hover:text-text"
+                >
+                  <ArrowLeft size={13} /> Back
+                </button>
                 <LegalGate onChange={setLegalOk} />
                 <button
-                  type="button" onClick={() => setAgreed(true)} disabled={!legalOk}
-                  className="mt-3 flex h-11 items-center justify-center rounded-[10px] bg-accent text-[14px] font-semibold text-on-accent disabled:opacity-40"
+                  type="button" onClick={finishLegal} disabled={!legalOk || busy !== null}
+                  className="mt-1 flex h-11 items-center justify-center gap-2 rounded-[10px] bg-accent text-[14px] font-semibold text-on-accent disabled:opacity-40"
                 >
-                  Continue
+                  {busy && <Loader2 size={16} className="animate-spin" />}
+                  {pendingOAuth ? `Continue with ${pendingOAuth === 'google' ? 'Google' : 'Microsoft'}` : 'Create account'}
                 </button>
               </div>
             ) : (
-            <form onSubmit={submit} className="mt-6 flex flex-col gap-2">
+            <>
               {mode === 'up' && (
-                <>
-                  <label htmlFor="signin-name" className="text-[12.5px] font-semibold text-dim">Your name</label>
-                  <input
-                    id="signin-name" type="text" autoComplete="name" value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="mb-1 h-11 rounded-[10px] border border-border bg-s0 px-3.5 text-[14px] outline-none focus:border-accent"
+                <div className="mt-6 flex flex-col gap-2.5">
+                  {/* the fast path first; it still needs the documents agreed to, just not these typed fields */}
+                  <button
+                    type="button" onClick={() => clickOAuth('google')} disabled={busy !== null}
+                    className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-border2 bg-s1 text-[14px] font-semibold hover:bg-s2 disabled:opacity-60"
+                  >
+                    {busy === 'google' ? <Loader2 size={16} className="animate-spin" /> : <GoogleG />}
+                    Continue with Google
+                  </button>
+                  <button
+                    type="button" onClick={() => clickOAuth('microsoft')} disabled={busy !== null}
+                    className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-border2 bg-s1 text-[14px] font-semibold hover:bg-s2 disabled:opacity-60"
+                  >
+                    {busy === 'microsoft' ? <Loader2 size={16} className="animate-spin" /> : <MicrosoftMark />}
+                    Continue with Microsoft
+                  </button>
+                  <div className="my-1.5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[.13em] text-faint">
+                    <span className="h-px flex-1 bg-border" /> or sign up with email <span className="h-px flex-1 bg-border" />
+                  </div>
+                </div>
+              )}
+              <form onSubmit={mode === 'up' ? continueAccount : submit} className={mode === 'up' ? 'flex flex-col gap-2' : 'mt-6 flex flex-col gap-2'}>
+                {mode === 'up' && (
+                  <>
+                    <label htmlFor="signin-name" className="text-[12.5px] font-semibold text-dim">Your name</label>
+                    <input
+                      id="signin-name" type="text" autoComplete="name" value={name}
+                      onChange={(e) => setName(e.target.value)} onBlur={() => blur('name')}
+                      aria-invalid={!!shown('name', nameError()) || undefined}
+                      aria-describedby={shown('name', nameError()) ? 'signin-name-err' : undefined}
+                      className={`h-11 rounded-[10px] border bg-s0 px-3.5 text-[14px] outline-none ${
+                        shown('name', nameError()) ? 'border-brick focus:border-brick' : 'border-border focus:border-accent'
+                      }`}
+                    />
+                    {shown('name', nameError()) && <p id="signin-name-err" className="text-[12px] text-brick-text">{nameError()}</p>}
+                  </>
+                )}
+
+                <label htmlFor="signin-email" className={mode === 'up' ? 'mt-1 text-[12.5px] font-semibold text-dim' : 'text-[12.5px] font-semibold text-dim'}>Email</label>
+                <input
+                  id="signin-email" type="email" autoComplete="email" inputMode="email" value={email}
+                  onChange={(e) => setEmail(e.target.value)} onBlur={() => blur('email')} placeholder="you@example.com"
+                  aria-invalid={(mode === 'up' && !!shown('email', emailError())) || undefined}
+                  aria-describedby={mode === 'up' && shown('email', emailError()) ? 'signin-email-err' : undefined}
+                  className={`h-11 rounded-[10px] border bg-s0 px-3.5 text-[14px] outline-none placeholder:text-faint ${
+                    mode === 'up' && shown('email', emailError()) ? 'border-brick focus:border-brick' : 'border-border focus:border-accent'
+                  }`}
+                />
+                {mode === 'up' && shown('email', emailError()) && <p id="signin-email-err" className="text-[12px] text-brick-text">{emailError()}</p>}
+
+                {mode !== 'forgot' && (
+                  <PasswordField
+                    id="signin-password"
+                    label="Password"
+                    value={password}
+                    onChange={setPassword}
+                    onBlur={() => blur('password')}
+                    autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+                    invalid={mode === 'up' ? !!shown('password', passwordProblem(password)) : undefined}
+                    right={mode === 'in' ? (
+                      <button type="button" onClick={() => go('forgot')} className="text-[12.5px] font-semibold text-accent-text hover:underline">
+                        Forgot password?
+                      </button>
+                    ) : undefined}
+                    // the rule stays on screen while you type, which a placeholder cannot do
+                    hint={mode === 'up' ? <PasswordRules value={password} /> : undefined}
                   />
-                </>
-              )}
+                )}
 
-              <label htmlFor="signin-email" className="text-[12.5px] font-semibold text-dim">Email</label>
-              <input
-                id="signin-email" type="email" autoComplete="email" inputMode="email" value={email}
-                onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
-                className="h-11 rounded-[10px] border border-border bg-s0 px-3.5 text-[14px] outline-none placeholder:text-faint focus:border-accent"
-              />
+                {mode === 'up' && (
+                  <PasswordField
+                    id="signin-confirm"
+                    label="Confirm password"
+                    value={confirm}
+                    onChange={setConfirm}
+                    onBlur={() => blur('confirm')}
+                    autoComplete="new-password"
+                    invalid={!!shown('confirm', confirmError())}
+                    hint={shown('confirm', confirmError()) ? <p className="text-[12px] text-brick-text">{confirmError()}</p> : undefined}
+                  />
+                )}
 
-              {mode !== 'forgot' && (
-                <PasswordField
-                  id="signin-password"
-                  label="Password"
-                  value={password}
-                  onChange={setPassword}
-                  autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-                  right={mode === 'in' ? (
-                    <button type="button" onClick={() => go('forgot')} className="text-[12.5px] font-semibold text-accent-text hover:underline">
-                      Forgot password?
-                    </button>
-                  ) : undefined}
-                  // the rule stays on screen while you type, which a placeholder cannot do
-                  hint={mode === 'up' ? <PasswordRules value={password} /> : undefined}
-                />
-              )}
-
-              {mode === 'up' && (
-                <PasswordField
-                  id="signin-confirm"
-                  label="Confirm password"
-                  value={confirm}
-                  onChange={setConfirm}
-                  autoComplete="new-password"
-                  invalid={mismatch}
-                  hint={mismatch ? <p className="text-[12px] text-brick-text">Both passwords need to match.</p> : undefined}
-                />
-              )}
-
-              <button
-                type="submit" disabled={!canSubmit || busy !== null}
-                className="mt-2 flex h-11 items-center justify-center gap-2 rounded-[10px] bg-accent text-[14px] font-semibold text-on-accent disabled:opacity-40"
-              >
-                {busy === 'email' && <Loader2 size={16} className="animate-spin" />}
-                {copy.action}
-              </button>
-            </form>
+                <button
+                  type="submit" disabled={(mode !== 'up' && !canSubmit) || busy !== null}
+                  className="mt-2 flex h-11 items-center justify-center gap-2 rounded-[10px] bg-accent text-[14px] font-semibold text-on-accent disabled:opacity-40"
+                >
+                  {busy === 'email' && <Loader2 size={16} className="animate-spin" />}
+                  {copy.action}
+                </button>
+              </form>
+            </>
             )}
 
             <p className="mt-3.5 text-[13px] text-dim">
@@ -283,17 +382,16 @@ function SignInForm() {
               )}
             </p>
 
-            {mode !== 'forgot' && !terms && (
+            {mode === 'in' && (
               <>
                 <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[.13em] text-faint">
                   <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
                 </div>
 
-                {/* a new account through Google or Microsoft has accepted the same terms on the step before */}
                 <button
                   type="button"
-                  onClick={google}
-                  disabled={busy !== null || (mode === 'up' && !legalOk)}
+                  onClick={() => clickOAuth('google')}
+                  disabled={busy !== null}
                   className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-border2 bg-s1 text-[14px] font-semibold hover:bg-s2 disabled:opacity-60"
                 >
                   {busy === 'google' ? <Loader2 size={16} className="animate-spin" /> : <GoogleG />}
@@ -301,8 +399,8 @@ function SignInForm() {
                 </button>
                 <button
                   type="button"
-                  onClick={microsoft}
-                  disabled={busy !== null || (mode === 'up' && !legalOk)}
+                  onClick={() => clickOAuth('microsoft')}
+                  disabled={busy !== null}
                   className="mt-2.5 flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-border2 bg-s1 text-[14px] font-semibold hover:bg-s2 disabled:opacity-60"
                 >
                   {busy === 'microsoft' ? <Loader2 size={16} className="animate-spin" /> : <MicrosoftMark />}
