@@ -14,69 +14,71 @@ export type CoverPreset = {
   photo: string
   // the point a crop keeps, in percent: every surface crops the picture differently
   pos: { x: number; y: number }
-  credit: { title: string; author: string; source: string; license: string; licenseUrl: string }
+  credit: { title: string; author: string; year: string; museum: string; source: string }
 }
 
-/* Each preset is a real photo someone took and shared under CC BY: snapshots from
-   actual dinners, game nights and trips, not stock and not drawn. They were picked so
-   the scene carries the picture (a table, hands, a road), never a stranger's face,
-   then cropped and toned in public/covers as one roll of film: a little less colour,
-   warm highlights, matte blacks, fine grain. CC BY asks for the credit and a note of
-   the change, which the Templates page and the cover editor show (CoverCredit).
-   The ids are stored on events, so they stay; the names follow the templates, and
-   from/to are the colours drawn while the photo loads. */
+/* Each preset is a museum painting, old enough (or openly released by its museum)
+   to be public domain, picked so the scene matches what the template becomes: a
+   card game for game night, a dinner table for dinner. Not stock, not drawn for
+   this app — a painting reads as made by a person in a way a generic vector scene
+   never did. Trimmed to the canvas and lightly toned in public/covers to sit
+   together as one set; the artist and museum still get a quiet credit, on the
+   cover itself (a small mark in its corner) and in the cover editor, rather than
+   a list (CoverCredit). The ids are stored on events, so they stay; the names
+   follow the templates, and from/to are the colours drawn while the photo loads. */
 export const COVER_PRESETS: CoverPreset[] = [
   {
-    // a road winding up through the hills
-    id: 'meadow', name: 'Weekend trip', from: '#E6F0D6', to: '#D3E6B5', photo: '/covers/meadow.jpg', pos: { x: 55, y: 62 },
-    credit: { title: 'Long Lanh, 2/2015', author: 'Khánh Hmoong', source: 'https://www.flickr.com/photos/7997148@N05/16301728489', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    // a cart and cattle on a country road under a big sky
+    id: 'meadow', name: 'Weekend trip', from: '#E6F0D6', to: '#D3E6B5', photo: '/covers/meadow.jpg', pos: { x: 50, y: 70 },
+    credit: { title: 'A Country Road', author: 'Salomon van Ruysdael', year: '1648', museum: 'The Met', source: 'https://www.metmuseum.org/art/collection/search/437586' },
   },
   {
-    // wine and plates at the end of a dinner
-    id: 'dusk', name: 'Dinner', from: '#FBE3D6', to: '#F5CDB8', photo: '/covers/dusk.jpg', pos: { x: 45, y: 55 },
-    credit: { title: 'christmas dinner', author: 'julio.garciah', source: 'https://www.flickr.com/photos/26010466@N07/4279322300', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    // two people over wine and bread at the end of a meal
+    id: 'dusk', name: 'Dinner', from: '#FBE3D6', to: '#F5CDB8', photo: '/covers/dusk.jpg', pos: { x: 42, y: 38 },
+    credit: { title: 'Luncheon (Le Déjeuner)', author: 'Pierre-Auguste Renoir', year: '1875', museum: 'The Barnes Foundation', source: 'https://prints.barnesfoundation.org/detail/490307/renoir-luncheon-le-déjeuner-1875' },
   },
   {
-    // rocking chairs on a cabin porch
-    id: 'coast', name: 'Team offsite', from: '#DCEAF6', to: '#C6DCF0', photo: '/covers/coast.jpg', pos: { x: 58, y: 62 },
-    credit: { title: 'Cabin 17 rockers on the porch', author: 'vastateparksstaff', source: 'https://www.flickr.com/photos/37922399@N05/7765705394', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    // fishing boats run up on the sand, cliffs down the shore
+    id: 'coast', name: 'Team offsite', from: '#DCEAF6', to: '#C6DCF0', photo: '/covers/coast.jpg', pos: { x: 38, y: 45 },
+    credit: { title: 'Fishing Boats', author: 'Eugène Isabey', year: '1862', museum: 'The Walters Art Museum', source: 'https://art.thewalters.org/detail/8871' },
   },
   {
-    // home-made dishes on a wooden table
-    id: 'harvest', name: 'Potluck', from: '#F9EBC8', to: '#F4DFA5', photo: '/covers/harvest.jpg', pos: { x: 55, y: 58 },
-    credit: { title: 'Day 256: Latin Kings', author: 'theogeo', source: 'https://www.flickr.com/photos/91252560@N00/3924764461', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    // four people gathering apples under one tree
+    id: 'harvest', name: 'Potluck', from: '#F9EBC8', to: '#F4DFA5', photo: '/covers/harvest.jpg', pos: { x: 48, y: 62 },
+    credit: { title: 'Apple Harvest', author: 'Camille Pissarro', year: '1888', museum: 'Dallas Museum of Art', source: 'https://blog.dma.org/?p=8062' },
   },
   {
-    // a board game on a coffee table, snacks beside it
-    id: 'evening', name: 'Game night', from: '#EADFF2', to: '#DCCBEA', photo: '/covers/evening.jpg', pos: { x: 45, y: 52 },
-    credit: { title: 'Games night: Revolution!', author: 'wetwebwork', source: 'https://www.flickr.com/photos/82832950@N00/17105058310', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    // four men around a card table
+    id: 'evening', name: 'Game night', from: '#EADFF2', to: '#DCCBEA', photo: '/covers/evening.jpg', pos: { x: 48, y: 55 },
+    credit: { title: 'The Card Players', author: 'Paul Cézanne', year: '1890–92', museum: 'The Barnes Foundation', source: 'https://prints.barnesfoundation.org/detail/455016/cezanne-the-card-players-les-joueurs-de-cartes-1890-1892' },
   },
   {
-    // two cups and two pairs of hands across a table
-    id: 'garden', name: 'Coffee catch-up', from: '#D9EEE5', to: '#BFE0CF', photo: '/covers/garden.jpg', pos: { x: 55, y: 58 },
-    credit: { title: 'Hands On', author: 'flossyflotsam', source: 'https://www.flickr.com/photos/8260474@N07/6956425677', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    // a mother and child on the grass, a garden around them
+    id: 'garden', name: 'Coffee catch-up', from: '#D9EEE5', to: '#BFE0CF', photo: '/covers/garden.jpg', pos: { x: 62, y: 60 },
+    credit: { title: 'The Monet Family in Their Garden at Argenteuil', author: 'Édouard Manet', year: '1874', museum: 'The Met', source: 'https://www.metmuseum.org/art/collection/search/436965' },
   },
   {
-    // a home-made cake with mismatched candles
-    id: 'party', name: 'Birthday', from: '#F9E0E3', to: '#F3C9CF', photo: '/covers/party.jpg', pos: { x: 55, y: 62 },
-    credit: { title: 'Tie-Dye cake lit', author: 'moonlightbulb', source: 'https://www.flickr.com/photos/24532534@N02/6113882554', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    // a sparkler held out over a courtyard pool, friends looking on
+    id: 'party', name: 'Birthday', from: '#F9E0E3', to: '#F3C9CF', photo: '/covers/party.jpg', pos: { x: 45, y: 32 },
+    credit: { title: 'Lady Holding a Sparkler', author: 'Unidentified artist, Kangra', year: 'ca. 1800', museum: 'The Met', source: 'https://www.metmuseum.org/art/collection/search/37993' },
   },
   {
-    // the back rows at a meetup talk
-    id: 'city', name: 'Conference', from: '#EEE9E0', to: '#E0D8C9', photo: '/covers/city.jpg', pos: { x: 62, y: 62 },
-    credit: { title: 'Agile London Meetup, May 2018', author: 'gdsteam', source: 'https://www.flickr.com/photos/93332172@N03/27280521477', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    // a crowd of scholars gathered under a great hall
+    id: 'city', name: 'Conference', from: '#EEE9E0', to: '#E0D8C9', photo: '/covers/city.jpg', pos: { x: 50, y: 55 },
+    credit: { title: 'The School of Athens', author: 'Raphael', year: '1509–11', museum: 'Vatican Museums', source: 'https://en.wikipedia.org/wiki/The_School_of_Athens' },
   },
 ]
 
-/** The CC BY credit for a preset photo: its title and who took it, then the licence
- *  and that it was changed, unless a list says those once above (`short`). Plain
- *  links in the dim ink, for a line under a picture. */
-export function CoverCredit({ preset, lead = 'Photo', short = false }: { preset: CoverPreset; lead?: string; short?: boolean }) {
-  const { title, author, source, license, licenseUrl } = preset.credit
+/** The quiet credit for a preset painting: its title, artist and museum, public
+ *  domain throughout, so no licence line is owed — this is good practice, not a
+ *  requirement. `short` drops the museum for a tighter single line. Plain links
+ *  in the dim ink, for a line under a picture or inside a small popover. */
+export function CoverCredit({ preset, lead = 'Painting', short = false }: { preset: CoverPreset; lead?: string; short?: boolean }) {
+  const { title, author, year, museum, source } = preset.credit
   return (
     <span>
-      {lead}: <a href={source} target="_blank" rel="noopener noreferrer" className={CREDIT_LINK}>{title}</a> by {author}
-      {!short && <>, <a href={licenseUrl} target="_blank" rel="noopener noreferrer license" className={CREDIT_LINK}>{license}</a>, cropped and toned</>}
+      {lead}: <a href={source} target="_blank" rel="noopener noreferrer" className={CREDIT_LINK}>{title}</a> ({year}), {author}
+      {!short && <>, {museum}, public domain</>}
     </span>
   )
 }
