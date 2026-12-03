@@ -18,7 +18,7 @@ import Link from 'next/link'
 import { PencilHover, PencilUnderline } from '@/components/ui/Pencil'
 import { usePathname } from 'next/navigation'
 import { useRouter } from 'next/navigation'
-import { Plus, Bell, UserRound, UserRoundPlus, LogIn, LogOut, Settings, CircleHelp, Info, Trash2 } from 'lucide-react'
+import { Plus, Bell, UserRound, UserRoundPlus, LogIn, LogOut, Settings, CircleHelp, Info } from 'lucide-react'
 import { ThemeToggle } from './ThemeToggle'
 import { VisitorHeader } from './VisitorHeader'
 import { Popover, PopoverItem, PopoverSep } from './ui/Popover'
@@ -27,7 +27,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { useHideOnScroll } from '@/hooks/useHideOnScroll'
 import { useKnownAccounts } from '@/hooks/useKnownAccounts'
 import { initialsOf } from '@/lib/events'
-import { signOut, removeAccountFromDevice } from '@/lib/session'
+import { signOut } from '@/lib/session'
 import { switchToAccount, type KnownAccount } from '@/lib/accounts'
 import { FaceSvg } from '@/components/ui/FaceSvg'
 import { defaultFace, ringGap } from '@/lib/faces'
@@ -233,26 +233,15 @@ export function Header() {
                 <PopoverItem href="/about" onClick={fromMenu('/about', close)} icon={<Info size={15} />}>About {APP_NAME}</PopoverItem>
                 <PopoverSep />
                 {account.signedIn ? (
-                  <>
-                    <PopoverItem
-                      onClick={() => { close(); void signOut().then(() => router.push('/')) }}
-                      icon={<LogOut size={15} />}
-                      tone="brick"
-                    >
-                      Log out
-                    </PopoverItem>
-                    {/* erases it from the switcher too, rather than leaving it signed
-                        out there — only offered with another account to fall back to */}
-                    {others.length > 0 && (
-                      <PopoverItem
-                        onClick={() => { close(); void removeAccountFromDevice().then(() => router.push('/')) }}
-                        icon={<Trash2 size={15} />}
-                        tone="brick"
-                      >
-                        Remove this account from this device
-                      </PopoverItem>
-                    )}
-                  </>
+                  // removing an account from this device lives on the Profile page,
+                  // next to Log out — not duplicated here, to keep this menu short
+                  <PopoverItem
+                    onClick={() => { close(); void signOut().then(() => router.push('/')) }}
+                    icon={<LogOut size={15} />}
+                    tone="brick"
+                  >
+                    Log out
+                  </PopoverItem>
                 ) : (
                   <PopoverItem href="/auth/signin" onClick={close} icon={<LogIn size={15} />}>Log in</PopoverItem>
                 )}
