@@ -73,7 +73,8 @@ async function photoOf(c: PreviewCover): Promise<string | null> {
     const preset = COVER_PRESETS.find((x) => x.id === c.id)
     if (!preset) return null
     try {
-      return `data:image/jpeg;base64,${(await readFile(join(process.cwd(), 'public', preset.photo))).toString('base64')}`
+      const mime = preset.photo.endsWith('.png') ? 'image/png' : 'image/jpeg'
+      return `data:${mime};base64,${(await readFile(join(process.cwd(), 'public', preset.photo))).toString('base64')}`
     } catch {
       return null
     }

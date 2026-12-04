@@ -13,9 +13,9 @@ function asAction(fn: () => void) {
   }
 }
 
-/** A preset painting's credit, tucked into its cover's corner rather than spelled
- *  out in a list below every card. Public domain throughout, so this is good
- *  practice, not a licence obligation — plain text, not a link (the source museum
+/** A preset illustration's credit, tucked into its cover's corner rather than
+ *  spelled out in a list below every card. CC0 throughout, so this is good
+ *  practice, not a licence obligation — plain text, not a link (the source site
  *  is one tap away in the cover editor instead), because the card this sits on is
  *  already a link: a nested anchor would break it. A span with its own click
  *  handling, never a nested button, for the same reason. */
@@ -35,7 +35,7 @@ export function CoverCreditMark({ preset }: { preset: CoverPreset }) {
     }
   }, [open])
 
-  const { title, author, year, museum } = preset.credit
+  const { title, author, license } = preset.credit
   return (
     <span ref={root} className="absolute bottom-1.5 right-1.5 z-10">
       <span
@@ -50,7 +50,7 @@ export function CoverCreditMark({ preset }: { preset: CoverPreset }) {
           role="tooltip"
           className="absolute bottom-full right-0 mb-1.5 block w-[198px] rounded-xl border border-border bg-s1 p-2.5 text-left text-[12px] font-normal leading-[1.45] text-dim shadow-soft"
         >
-          {title} ({year}), {author} — {museum}, public domain
+          {title}, {author} — {license}, free to reuse
         </span>
       )}
     </span>

@@ -14,71 +14,64 @@ export type CoverPreset = {
   photo: string
   // the point a crop keeps, in percent: every surface crops the picture differently
   pos: { x: number; y: number }
-  credit: { title: string; author: string; year: string; museum: string; source: string }
+  credit: { title: string; author: string; license: string; source: string }
 }
 
-/* Each preset is a museum painting, old enough (or openly released by its museum)
-   to be public domain, picked so the scene matches what the template becomes: a
-   card game for game night, a dinner table for dinner. Not stock, not drawn for
-   this app — a painting reads as made by a person in a way a generic vector scene
-   never did. Trimmed to the canvas and lightly toned in public/covers to sit
-   together as one set; the artist and museum still get a quiet credit, on the
-   cover itself (a small mark in its corner) and in the cover editor, rather than
-   a list (CoverCredit). The ids are stored on events, so they stay; the names
-   follow the templates, and from/to are the colours drawn while the photo loads. */
+/* Each preset is a small cluster of Open Peeps (Pablo Stanley, CC0, openpeeps.com)
+   stickered onto the template's own gradient: a die-cut white edge, a slight
+   tilt and a washi-tape corner, the same scrapbook grammar the rest of the app
+   already wears. Hand-drawn, not AI-made, and squarely the 2010s–2020s
+   indie-web illustration look rather than a generic flat "SaaS" scene or an
+   old painting. Built by docs/design/covers/peeps.mjs into public/covers;
+   the artist still gets a quiet credit (CoverCredit, CoverCreditMark) as good
+   practice, since CC0 asks for none. The ids are stored on events, so they
+   stay; the names follow the templates, and from/to are the colours drawn
+   while the picture loads. */
 export const COVER_PRESETS: CoverPreset[] = [
   {
-    // a cart and cattle on a country road under a big sky
-    id: 'meadow', name: 'Weekend trip', from: '#E6F0D6', to: '#D3E6B5', photo: '/covers/meadow.jpg', pos: { x: 50, y: 70 },
-    credit: { title: 'A Country Road', author: 'Salomon van Ruysdael', year: '1648', museum: 'The Met', source: 'https://www.metmuseum.org/art/collection/search/437586' },
+    id: 'meadow', name: 'Weekend trip', from: '#E6F0D6', to: '#D3E6B5', photo: '/covers/meadow.png', pos: { x: 50, y: 48 },
+    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
   },
   {
-    // two people over wine and bread at the end of a meal
-    id: 'dusk', name: 'Dinner', from: '#FBE3D6', to: '#F5CDB8', photo: '/covers/dusk.jpg', pos: { x: 42, y: 38 },
-    credit: { title: 'Luncheon (Le Déjeuner)', author: 'Pierre-Auguste Renoir', year: '1875', museum: 'The Barnes Foundation', source: 'https://prints.barnesfoundation.org/detail/490307/renoir-luncheon-le-déjeuner-1875' },
+    id: 'dusk', name: 'Dinner', from: '#FBE3D6', to: '#F5CDB8', photo: '/covers/dusk.png', pos: { x: 52, y: 50 },
+    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
   },
   {
-    // fishing boats run up on the sand, cliffs down the shore
-    id: 'coast', name: 'Team offsite', from: '#DCEAF6', to: '#C6DCF0', photo: '/covers/coast.jpg', pos: { x: 38, y: 45 },
-    credit: { title: 'Fishing Boats', author: 'Eugène Isabey', year: '1862', museum: 'The Walters Art Museum', source: 'https://art.thewalters.org/detail/8871' },
+    id: 'coast', name: 'Team offsite', from: '#DCEAF6', to: '#C6DCF0', photo: '/covers/coast.png', pos: { x: 50, y: 48 },
+    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
   },
   {
-    // four people gathering apples under one tree
-    id: 'harvest', name: 'Potluck', from: '#F9EBC8', to: '#F4DFA5', photo: '/covers/harvest.jpg', pos: { x: 48, y: 62 },
-    credit: { title: 'Apple Harvest', author: 'Camille Pissarro', year: '1888', museum: 'Dallas Museum of Art', source: 'https://blog.dma.org/?p=8062' },
+    id: 'harvest', name: 'Potluck', from: '#F9EBC8', to: '#F4DFA5', photo: '/covers/harvest.png', pos: { x: 50, y: 48 },
+    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
   },
   {
-    // four men around a card table
-    id: 'evening', name: 'Game night', from: '#EADFF2', to: '#DCCBEA', photo: '/covers/evening.jpg', pos: { x: 48, y: 55 },
-    credit: { title: 'The Card Players', author: 'Paul Cézanne', year: '1890–92', museum: 'The Barnes Foundation', source: 'https://prints.barnesfoundation.org/detail/455016/cezanne-the-card-players-les-joueurs-de-cartes-1890-1892' },
+    id: 'evening', name: 'Game night', from: '#EADFF2', to: '#DCCBEA', photo: '/covers/evening.png', pos: { x: 50, y: 48 },
+    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
   },
   {
-    // a mother and child on the grass, a garden around them
-    id: 'garden', name: 'Coffee catch-up', from: '#D9EEE5', to: '#BFE0CF', photo: '/covers/garden.jpg', pos: { x: 62, y: 60 },
-    credit: { title: 'The Monet Family in Their Garden at Argenteuil', author: 'Édouard Manet', year: '1874', museum: 'The Met', source: 'https://www.metmuseum.org/art/collection/search/436965' },
+    id: 'garden', name: 'Coffee catch-up', from: '#D9EEE5', to: '#BFE0CF', photo: '/covers/garden.png', pos: { x: 52, y: 50 },
+    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
   },
   {
-    // a sparkler held out over a courtyard pool, friends looking on
-    id: 'party', name: 'Birthday', from: '#F9E0E3', to: '#F3C9CF', photo: '/covers/party.jpg', pos: { x: 45, y: 32 },
-    credit: { title: 'Lady Holding a Sparkler', author: 'Unidentified artist, Kangra', year: 'ca. 1800', museum: 'The Met', source: 'https://www.metmuseum.org/art/collection/search/37993' },
+    id: 'party', name: 'Birthday', from: '#F9E0E3', to: '#F3C9CF', photo: '/covers/party.png', pos: { x: 50, y: 48 },
+    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
   },
   {
-    // a crowd of scholars gathered under a great hall
-    id: 'city', name: 'Conference', from: '#EEE9E0', to: '#E0D8C9', photo: '/covers/city.jpg', pos: { x: 50, y: 55 },
-    credit: { title: 'The School of Athens', author: 'Raphael', year: '1509–11', museum: 'Vatican Museums', source: 'https://en.wikipedia.org/wiki/The_School_of_Athens' },
+    id: 'city', name: 'Conference', from: '#EEE9E0', to: '#E0D8C9', photo: '/covers/city.png', pos: { x: 50, y: 48 },
+    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
   },
 ]
 
-/** The quiet credit for a preset painting: its title, artist and museum, public
- *  domain throughout, so no licence line is owed — this is good practice, not a
- *  requirement. `short` drops the museum for a tighter single line. Plain links
- *  in the dim ink, for a line under a picture or inside a small popover. */
-export function CoverCredit({ preset, lead = 'Painting', short = false }: { preset: CoverPreset; lead?: string; short?: boolean }) {
-  const { title, author, year, museum, source } = preset.credit
+/** The quiet credit for a preset illustration: Open Peeps is CC0, so no licence
+ *  line is owed — this is good practice, not a requirement. `short` drops the
+ *  licence word for a tighter single line. Plain link in the dim ink, for a
+ *  line under a picture or inside a small popover. */
+export function CoverCredit({ preset, lead = 'Illustration', short = false }: { preset: CoverPreset; lead?: string; short?: boolean }) {
+  const { title, author, license, source } = preset.credit
   return (
     <span>
-      {lead}: <a href={source} target="_blank" rel="noopener noreferrer" className={CREDIT_LINK}>{title}</a> ({year}), {author}
-      {!short && <>, {museum}, public domain</>}
+      {lead}: <a href={source} target="_blank" rel="noopener noreferrer" className={CREDIT_LINK}>{title}</a>, {author}
+      {!short && <>, {license}</>}
     </span>
   )
 }
