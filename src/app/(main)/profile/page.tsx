@@ -7,6 +7,7 @@ import { Check, ChevronRight, CircleHelp, Info, Loader2, LogIn, LogOut, Pencil, 
 import { Avatar } from '@/components/ui/Avatar'
 import { useAccount } from '@/hooks/useAccount'
 import { useKnownAccounts } from '@/hooks/useKnownAccounts'
+import { switchToNextAccount } from '@/lib/accounts'
 import { deleteAccount, removeAccountFromDevice, signOut, updateProfile } from '@/lib/session'
 import { backendOn } from '@/lib/db'
 import { PasswordField } from '@/components/ui/PasswordField'
@@ -116,7 +117,9 @@ export default function ProfilePage() {
     const err = await deleteAccount(typed.trim())
     setDeleting(false)
     if (err) { setDeleteErr(err); return }
-    router.push('/')
+    // another account on this device picks straight back up rather than landing
+    // on a blank, signed-out visitor page with no reason to be there
+    router.push((await switchToNextAccount()) ? '/home' : '/')
   }
 
   return (
@@ -222,11 +225,12 @@ export default function ProfilePage() {
             >
               <span className="flex items-center gap-2 text-[14px] font-medium"><LogOut size={16} /> Log out</span>
             </button>
-            {/* stays signed in on this device under another account; this one is
-                gone from the switcher too, not just signed out of */}
+            {/* this one is gone from the switcher too, not just signed out of — but
+                with another account right there, landing on it beats a blank,
+                signed-out visitor page */}
             {hasOtherAccount && (
               <button
-                onClick={() => void removeAccountFromDevice().then(() => router.push('/'))}
+                onClick={() => void removeAccountFromDevice().then(async () => { router.push((await switchToNextAccount()) ? '/home' : '/') })}
                 className="flex w-full items-center justify-between border-t border-border px-5 py-4 text-left text-brick-text hover:bg-brick-bg/50"
               >
                 <span className="flex items-center gap-2 text-[14px] font-medium"><UserMinus size={16} /> Remove this account from this device</span>

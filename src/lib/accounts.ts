@@ -102,3 +102,15 @@ export async function switchToAccount(id: string): Promise<string | null> {
   if (error) { clearKnownAccountSession(id); return error.message }
   return null
 }
+
+/** After the current account ends here — removed from this device, or deleted
+ *  outright — fall into whichever other account on this device can still be
+ *  switched to instantly, most recently used first, rather than landing as a
+ *  visitor when there is no need to. The account that just ended is never a
+ *  candidate: by the time this runs it has already lost its tokens, or its row
+ *  entirely. True once a switch actually lands. */
+export async function switchToNextAccount(): Promise<boolean> {
+  const next = knownAccounts().find((a) => a.accessToken)
+  if (!next) return false
+  return (await switchToAccount(next.id)) === null
+}
