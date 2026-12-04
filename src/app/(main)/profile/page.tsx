@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Check, ChevronRight, CircleHelp, Info, Loader2, LogIn, LogOut, Pencil, Settings, Trash2, X } from 'lucide-react'
+import { Check, ChevronRight, CircleHelp, Info, Loader2, LogIn, LogOut, Pencil, Settings, Trash2, UserMinus, X } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
 import { useAccount } from '@/hooks/useAccount'
-import { deleteAccount, signOut, updateProfile } from '@/lib/session'
+import { useKnownAccounts } from '@/hooks/useKnownAccounts'
+import { switchToNextAccount } from '@/lib/accounts'
+import { deleteAccount, removeAccountFromDevice, signOut, updateProfile } from '@/lib/session'
 import { backendOn } from '@/lib/db'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { initialsOf, restampMe } from '@/lib/events'
@@ -36,6 +38,9 @@ const LINKS = [
 export default function ProfilePage() {
   const account = useAccount()
   const router = useRouter()
+  // offered only once there is another account on this device to fall back to —
+  // removing the only one here would be no different from a plain log-out
+  const hasOtherAccount = useKnownAccounts().some((a) => a.id !== account.id)
 
   // /profile#face (an event's Change face) lands on
   // the face, and /profile#usual-week (a plan's Import menu) on the usual week. The section only renders once the account is known, which can be after
@@ -112,7 +117,9 @@ export default function ProfilePage() {
     const err = await deleteAccount(typed.trim())
     setDeleting(false)
     if (err) { setDeleteErr(err); return }
-    router.push('/')
+    // another account on this device picks straight back up rather than landing
+    // on a blank, signed-out visitor page with no reason to be there
+    router.push((await switchToNextAccount()) ? '/home' : '/')
   }
 
   return (
@@ -211,12 +218,25 @@ export default function ProfilePage() {
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-s1">
         {account.signedIn ? (
-          <button
-            onClick={() => void signOut().then(() => router.push('/'))}
-            className="flex w-full items-center justify-between px-5 py-4 text-left text-brick-text hover:bg-brick-bg/50"
-          >
-            <span className="flex items-center gap-2 text-[14px] font-medium"><LogOut size={16} /> Log out</span>
-          </button>
+          <>
+            <button
+              onClick={() => void signOut().then(() => router.push('/'))}
+              className="flex w-full items-center justify-between px-5 py-4 text-left text-brick-text hover:bg-brick-bg/50"
+            >
+              <span className="flex items-center gap-2 text-[14px] font-medium"><LogOut size={16} /> Log out</span>
+            </button>
+            {/* this one is gone from the switcher too, not just signed out of — but
+                with another account right there, landing on it beats a blank,
+                signed-out visitor page */}
+            {hasOtherAccount && (
+              <button
+                onClick={() => void removeAccountFromDevice().then(async () => { router.push((await switchToNextAccount()) ? '/home' : '/') })}
+                className="flex w-full items-center justify-between border-t border-border px-5 py-4 text-left text-brick-text hover:bg-brick-bg/50"
+              >
+                <span className="flex items-center gap-2 text-[14px] font-medium"><UserMinus size={16} /> Remove this account from this device</span>
+              </button>
+            )}
+          </>
         ) : (
           <Link href="/auth/signin" className="flex w-full items-center justify-between px-5 py-4 text-left text-accent-text hover:bg-s2">
             <span className="flex items-center gap-2 text-[14px] font-medium"><LogIn size={16} /> Log in</span>

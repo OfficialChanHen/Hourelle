@@ -18,15 +18,17 @@ import Link from 'next/link'
 import { PencilHover, PencilUnderline } from '@/components/ui/Pencil'
 import { usePathname } from 'next/navigation'
 import { useRouter } from 'next/navigation'
-import { Plus, Bell, UserRound, LogIn, LogOut, Settings, CircleHelp, Info } from 'lucide-react'
+import { Plus, Bell, UserRound, UserRoundPlus, LogIn, LogOut, Settings, CircleHelp, Info } from 'lucide-react'
 import { ThemeToggle } from './ThemeToggle'
 import { VisitorHeader } from './VisitorHeader'
 import { Popover, PopoverItem, PopoverSep } from './ui/Popover'
 import { useNotificationCount } from '@/hooks/useNotificationCount'
 import { useAccess } from '@/hooks/useAccess'
 import { useHideOnScroll } from '@/hooks/useHideOnScroll'
+import { useKnownAccounts } from '@/hooks/useKnownAccounts'
 import { initialsOf } from '@/lib/events'
 import { signOut } from '@/lib/session'
+import { switchToAccount, type KnownAccount } from '@/lib/accounts'
 import { FaceSvg } from '@/components/ui/FaceSvg'
 import { defaultFace, ringGap } from '@/lib/faces'
 import { Wordmark } from '@/components/ui/Wordmark'
@@ -52,6 +54,17 @@ export function Header() {
   const bellRef = useRef<SVGSVGElement>(null)
   useSwingOnNew(bellRef, notifCount)
   const { ready, guestEventId, visitor, account } = useAccess()
+  const known = useKnownAccounts()
+
+  // instant when the saved tokens still work; otherwise they were revoked
+  // elsewhere (that account signed out, or ended) and the sign-in page is the
+  // fallback, with the address already typed
+  async function switchAccount(entry: KnownAccount, close: () => void) {
+    close()
+    const err = await switchToAccount(entry.id)
+    if (err) { router.push(entry.email ? `/auth/signin?email=${encodeURIComponent(entry.email)}` : '/auth/signin'); return }
+    router.push('/home')
+  }
   // phones: reading scrolls the header away, scrolling back up recalls it.
   // Desktop keeps it planted (md:translate-y-0 outranks the hide).
   const hidden = useHideOnScroll()
@@ -185,7 +198,9 @@ export function Header() {
               </span>
             )}
           >
-            {(close) => (
+            {(close) => {
+              const others = known.filter((a) => a.id !== account.id)
+              return (
               <>
                 {/* identity leads — the menu is "you", everything under it acts as you */}
                 <div className="mb-1 border-b border-border px-2.5 pb-2.5 pt-1.5">
@@ -194,6 +209,23 @@ export function Header() {
                     {account.signedIn ? account.email : 'Not logged in'}
                   </div>
                 </div>
+                {/* every other account this browser has signed into — a quick way back
+                    that never touches this account's own session */}
+                {others.map((a) => (
+                  <PopoverItem
+                    key={a.id}
+                    onClick={() => { void switchAccount(a, close) }}
+                    icon={<FaceSvg face={a.face ?? defaultFace(initialsOf(a.name), a.color)} color={a.color} size={20} />}
+                    trailing={a.accessToken ? undefined : 'Signed out'}
+                  >
+                    <span className="block truncate">{a.name}</span>
+                    {a.email && <span className="block truncate text-[11px] text-faint">{a.email}</span>}
+                  </PopoverItem>
+                ))}
+                {account.signedIn && (
+                  <PopoverItem href="/auth/signin" onClick={close} icon={<UserRoundPlus size={15} />}>Add another account</PopoverItem>
+                )}
+                {(others.length > 0 || account.signedIn) && <PopoverSep />}
                 <PopoverItem href="/profile" onClick={fromMenu('/profile', close)} icon={<UserRound size={15} />}>Profile</PopoverItem>
                 <PopoverItem href="/settings" onClick={fromMenu('/settings', close)} icon={<Settings size={15} />}>Settings</PopoverItem>
                 <PopoverSep />
@@ -201,6 +233,8 @@ export function Header() {
                 <PopoverItem href="/about" onClick={fromMenu('/about', close)} icon={<Info size={15} />}>About {APP_NAME}</PopoverItem>
                 <PopoverSep />
                 {account.signedIn ? (
+                  // removing an account from this device lives on the Profile page,
+                  // next to Log out — not duplicated here, to keep this menu short
                   <PopoverItem
                     onClick={() => { close(); void signOut().then(() => router.push('/')) }}
                     icon={<LogOut size={15} />}
@@ -212,7 +246,8 @@ export function Header() {
                   <PopoverItem href="/auth/signin" onClick={close} icon={<LogIn size={15} />}>Log in</PopoverItem>
                 )}
               </>
-            )}
+              )
+            }}
           </Popover>
           </span>
         </div>

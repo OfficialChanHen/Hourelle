@@ -10,6 +10,7 @@
 import { supabase, backendOn, keptError } from './db'
 import { resetAppearance, resetHints, setTourWanted } from './prefs'
 import { forgetPlan } from './plan'
+import { clearKnownAccountSession, forgetKnownAccount, rememberKnownAccount } from './accounts'
 import type { PersonColor } from './colors'
 import { cleanFace, type Face } from './faces'
 import { passwordProblem } from './password'
@@ -139,7 +140,13 @@ export function startAuth(): () => void {
       return
     }
     void accountFromSession(session.user.id, session.user.email ?? undefined, session.user.user_metadata)
-      .then((acc) => { if (gen === authGen) writeCache(acc) })
+      .then((acc) => {
+        if (gen !== authGen) return
+        writeCache(acc)
+        // every sign-in and token refresh keeps this account's switcher entry fresh,
+        // so "Switch account" never hands back a token more than an hour stale
+        rememberKnownAccount(acc, session.access_token, session.refresh_token)
+      })
       .finally(markSettled)
     // an acceptance made before a Google or Microsoft sign-up lands on the profile now
     void syncLegalAcceptance()
@@ -357,9 +364,13 @@ export async function changePassword(current: string, next: string): Promise<str
  *  from a lost phone or a machine you walked away from. */
 export async function signOutEverywhere(): Promise<string | null> {
   if (!backendOn) return 'This needs a backend. Add your Supabase keys to .env.local.'
+  const id = readCache().id
   const { error } = await supabase!.auth.signOut({ scope: 'global' })
   if (error) return error.message
   authGen++; writeCache(STUB)
+  // the account is still real, just signed out everywhere — it stays in this
+  // device's switcher, signed out, rather than disappearing from it too
+  clearKnownAccountSession(id)
   return null
 }
 
@@ -568,6 +579,7 @@ export async function deleteAccount(confirm: string): Promise<string | null> {
     // terms, which must never vouch for the next account, and the look it chose.
     try { localStorage.removeItem(LEGAL_KEY) } catch { /* private mode */ }
     forgetPlan(data.session!.user.id)
+    forgetKnownAccount(data.session!.user.id)
     resetAppearance()
     // what it had learned goes too: the tour it finished and the hints it closed, so
     // a new account on this browser (the same email included) starts from the start
@@ -584,8 +596,23 @@ export async function deleteAccount(confirm: string): Promise<string | null> {
 
 export async function signOut(): Promise<void> {
   if (!backendOn) return
+  const id = readCache().id
   await supabase!.auth.signOut()
   authGen++; writeCache(STUB)
+  // stays in the switcher, signed out — like Google's picker, a quick way back
+  // that still needs a real sign-in, not an instant one
+  clearKnownAccountSession(id)
+}
+
+/** "Remove this account" — unlike a plain log-out, this forgets it on this device
+ *  entirely rather than leaving it in the switcher signed out. Only offered once
+ *  there is at least one other account here to fall back to. */
+export async function removeAccountFromDevice(): Promise<void> {
+  if (!backendOn) return
+  const id = readCache().id
+  await supabase!.auth.signOut()
+  authGen++; writeCache(STUB)
+  forgetKnownAccount(id)
 }
 
 /** Does this project have email confirmation switched on? Only the sign-up
