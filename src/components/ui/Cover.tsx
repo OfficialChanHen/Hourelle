@@ -17,55 +17,57 @@ export type CoverPreset = {
   credit: { title: string; author: string; license: string; source: string }
 }
 
-/* Each preset is a small cluster of Open Peeps (Pablo Stanley, CC0, openpeeps.com)
-   stickered onto the template's own gradient: a die-cut white edge, a slight
-   tilt and a washi-tape corner, the same scrapbook grammar the rest of the app
-   already wears. Hand-drawn, not AI-made, and squarely the 2010s–2020s
-   indie-web illustration look rather than a generic flat "SaaS" scene or an
-   old painting. Built by docs/design/covers/peeps.mjs into public/covers;
-   the artist still gets a quiet credit (CoverCredit, CoverCreditMark) as good
-   practice, since CC0 asks for none. The ids are stored on events, so they
-   stay; the names follow the templates, and from/to are the colours drawn
-   while the picture loads. */
+/* Each preset is a single real illustration, picked to match what its template
+   is for (a gingham picnic, a pie on a shared table, a cake with three candles),
+   not a generic flat "SaaS" scene or a repurposed photo. Built into public/covers
+   by baking the source at 1024x800 (docs/design/covers/bake.mjs); pos is the
+   one crop point every surface's object-position reads off that baked frame,
+   so it is a compromise across the wide header band, the tall phone card and
+   the square-ish default — the signature element (the watermelon, the candle
+   flames) is what gets kept when a context is too narrow to show it all. The
+   artist gets a credit (CoverCredit, CoverCreditMark) even where the licence
+   asks for none. The ids are stored on events, so they stay; the names follow
+   the templates, and from/to are the colours drawn while the picture loads. */
 export const COVER_PRESETS: CoverPreset[] = [
   {
-    id: 'meadow', name: 'Weekend trip', from: '#E6F0D6', to: '#D3E6B5', photo: '/covers/meadow.png', pos: { x: 50, y: 48 },
-    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
+    id: 'meadow', name: 'Weekend trip', from: '#E6F0D6', to: '#D3E6B5', photo: '/covers/meadow.jpg', pos: { x: 50, y: 48 },
+    credit: { title: 'Campfire under the stars', author: 'Public domain vectors', license: 'CC0', source: 'https://unsplash.com/illustrations/a-campfire-burns-brightly-under-the-stars-Pz_He9dmLxg' },
   },
   {
-    id: 'dusk', name: 'Dinner', from: '#FBE3D6', to: '#F5CDB8', photo: '/covers/dusk.png', pos: { x: 52, y: 50 },
-    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
+    id: 'dusk', name: 'Dinner', from: '#FBE3D6', to: '#F5CDB8', photo: '/covers/dusk.jpg', pos: { x: 50, y: 48 },
+    credit: { title: 'Candle between two wine glasses', author: 'Public domain vectors', license: 'CC0', source: 'https://unsplash.com/illustrations/a-lit-candle-between-two-wine-glasses-19pKOibImBI' },
   },
   {
-    id: 'coast', name: 'Team offsite', from: '#DCEAF6', to: '#C6DCF0', photo: '/covers/coast.png', pos: { x: 50, y: 48 },
-    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
+    id: 'coast', name: 'Team offsite', from: '#DCEAF6', to: '#C6DCF0', photo: '/covers/coast.jpg', pos: { x: 50, y: 68 },
+    credit: { title: 'Picnic with watermelon outdoors', author: 'Public domain vectors', license: 'CC0', source: 'https://unsplash.com/de/grafiken/picknick-mit-wassermelone-trauben-und-getranken-im-freien-T_XBK-4qWXk' },
   },
   {
-    id: 'harvest', name: 'Potluck', from: '#F9EBC8', to: '#F4DFA5', photo: '/covers/harvest.png', pos: { x: 50, y: 48 },
-    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
+    id: 'harvest', name: 'Potluck', from: '#F9EBC8', to: '#F4DFA5', photo: '/covers/harvest.jpg', pos: { x: 50, y: 48 },
+    credit: { title: 'Hands cutting a pie at the table', author: 'Hanin Abouzeid', license: 'Unsplash License', source: 'https://unsplash.com/illustrations/hands-cutting-a-pie-with-autumn-decorations-ojZlv9jBkoo' },
   },
   {
-    id: 'evening', name: 'Game night', from: '#EADFF2', to: '#DCCBEA', photo: '/covers/evening.png', pos: { x: 50, y: 48 },
-    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
+    id: 'evening', name: 'Game night', from: '#EADFF2', to: '#DCCBEA', photo: '/covers/evening.jpg', pos: { x: 50, y: 48 },
+    credit: { title: 'Four colorful mottled dice', author: 'wouilson', license: 'CC0', source: 'https://freesvg.org/four-colorful-mottled-dice' },
   },
   {
-    id: 'garden', name: 'Coffee catch-up', from: '#D9EEE5', to: '#BFE0CF', photo: '/covers/garden.png', pos: { x: 52, y: 50 },
-    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
+    id: 'garden', name: 'Coffee catch-up', from: '#D9EEE5', to: '#BFE0CF', photo: '/covers/garden.jpg', pos: { x: 50, y: 54 },
+    credit: { title: 'Pink cup of steaming coffee', author: 'Yobany', license: 'Unsplash License', source: 'https://unsplash.com/illustrations/pink-cup-of-steaming-coffee-on-a-saucer-Wr6bbzlPWpE' },
   },
   {
-    id: 'party', name: 'Birthday', from: '#F9E0E3', to: '#F3C9CF', photo: '/covers/party.png', pos: { x: 50, y: 48 },
-    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
+    id: 'party', name: 'Birthday', from: '#F9E0E3', to: '#F3C9CF', photo: '/covers/party.jpg', pos: { x: 50, y: 38 },
+    credit: { title: 'Pink cake with three candles', author: 'OpenClipart', license: 'CC0', source: 'https://freesvg.org/pink-frosted-cake-with-cream-drip-and-lit-candles' },
   },
   {
-    id: 'city', name: 'Conference', from: '#EEE9E0', to: '#E0D8C9', photo: '/covers/city.png', pos: { x: 50, y: 48 },
-    credit: { title: 'Open Peeps', author: 'Pablo Stanley', license: 'CC0', source: 'https://www.openpeeps.com' },
+    id: 'city', name: 'Conference', from: '#EEE9E0', to: '#E0D8C9', photo: '/covers/city.jpg', pos: { x: 50, y: 48 },
+    credit: { title: 'People talking', author: 'Ron_Hoekstra', license: 'Pixabay License', source: 'https://pixabay.com/vectors/people-discussion-group-talking-9191086/' },
   },
 ]
 
-/** The quiet credit for a preset illustration: Open Peeps is CC0, so no licence
- *  line is owed — this is good practice, not a requirement. `short` drops the
- *  licence word for a tighter single line. Plain link in the dim ink, for a
- *  line under a picture or inside a small popover. */
+/** The quiet credit for a preset illustration: every source here (CC0, the
+ *  Unsplash License, the Pixabay License) asks for no attribution, so this
+ *  line is good practice, not a requirement. `short` drops the licence word
+ *  for a tighter single line. Plain link in the dim ink, for a line under a
+ *  picture or inside a small popover. */
 export function CoverCredit({ preset, lead = 'Illustration', short = false }: { preset: CoverPreset; lead?: string; short?: boolean }) {
   const { title, author, license, source } = preset.credit
   return (
