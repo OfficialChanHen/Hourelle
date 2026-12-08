@@ -14,69 +14,66 @@ export type CoverPreset = {
   photo: string
   // the point a crop keeps, in percent: every surface crops the picture differently
   pos: { x: number; y: number }
-  credit: { title: string; author: string; source: string; license: string; licenseUrl: string }
+  credit: { title: string; author: string; license: string; source: string }
 }
 
-/* Each preset is a real photo someone took and shared under CC BY: snapshots from
-   actual dinners, game nights and trips, not stock and not drawn. They were picked so
-   the scene carries the picture (a table, hands, a road), never a stranger's face,
-   then cropped and toned in public/covers as one roll of film: a little less colour,
-   warm highlights, matte blacks, fine grain. CC BY asks for the credit and a note of
-   the change, which the Templates page and the cover editor show (CoverCredit).
-   The ids are stored on events, so they stay; the names follow the templates, and
-   from/to are the colours drawn while the photo loads. */
+/* Each preset is a single real illustration, picked to match what its template
+   is for (a gingham picnic, a pie on a shared table, a cake with three candles),
+   not a generic flat "SaaS" scene or a repurposed photo. Built into public/covers
+   by baking the source at 1024x800 (docs/design/covers/bake.mjs); pos is the
+   one crop point every surface's object-position reads off that baked frame,
+   so it is a compromise across the wide header band, the tall phone card and
+   the square-ish default — the signature element (the watermelon, the candle
+   flames) is what gets kept when a context is too narrow to show it all. The
+   artist gets a credit (CoverCredit, CoverCreditMark) even where the licence
+   asks for none. The ids are stored on events, so they stay; the names follow
+   the templates, and from/to are the colours drawn while the picture loads. */
 export const COVER_PRESETS: CoverPreset[] = [
   {
-    // a road winding up through the hills
-    id: 'meadow', name: 'Weekend trip', from: '#E6F0D6', to: '#D3E6B5', photo: '/covers/meadow.jpg', pos: { x: 55, y: 62 },
-    credit: { title: 'Long Lanh, 2/2015', author: 'Khánh Hmoong', source: 'https://www.flickr.com/photos/7997148@N05/16301728489', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    id: 'meadow', name: 'Weekend trip', from: '#E6F0D6', to: '#D3E6B5', photo: '/covers/meadow.jpg', pos: { x: 50, y: 48 },
+    credit: { title: 'Campfire under the stars', author: 'Public domain vectors', license: 'CC0', source: 'https://unsplash.com/illustrations/a-campfire-burns-brightly-under-the-stars-Pz_He9dmLxg' },
   },
   {
-    // wine and plates at the end of a dinner
-    id: 'dusk', name: 'Dinner', from: '#FBE3D6', to: '#F5CDB8', photo: '/covers/dusk.jpg', pos: { x: 45, y: 55 },
-    credit: { title: 'christmas dinner', author: 'julio.garciah', source: 'https://www.flickr.com/photos/26010466@N07/4279322300', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    id: 'dusk', name: 'Dinner', from: '#FBE3D6', to: '#F5CDB8', photo: '/covers/dusk.jpg', pos: { x: 50, y: 48 },
+    credit: { title: 'Candle between two wine glasses', author: 'Public domain vectors', license: 'CC0', source: 'https://unsplash.com/illustrations/a-lit-candle-between-two-wine-glasses-19pKOibImBI' },
   },
   {
-    // rocking chairs on a cabin porch
-    id: 'coast', name: 'Team offsite', from: '#DCEAF6', to: '#C6DCF0', photo: '/covers/coast.jpg', pos: { x: 58, y: 62 },
-    credit: { title: 'Cabin 17 rockers on the porch', author: 'vastateparksstaff', source: 'https://www.flickr.com/photos/37922399@N05/7765705394', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    id: 'coast', name: 'Team offsite', from: '#DCEAF6', to: '#C6DCF0', photo: '/covers/coast.jpg', pos: { x: 50, y: 68 },
+    credit: { title: 'Picnic with watermelon outdoors', author: 'Public domain vectors', license: 'CC0', source: 'https://unsplash.com/de/grafiken/picknick-mit-wassermelone-trauben-und-getranken-im-freien-T_XBK-4qWXk' },
   },
   {
-    // home-made dishes on a wooden table
-    id: 'harvest', name: 'Potluck', from: '#F9EBC8', to: '#F4DFA5', photo: '/covers/harvest.jpg', pos: { x: 55, y: 58 },
-    credit: { title: 'Day 256: Latin Kings', author: 'theogeo', source: 'https://www.flickr.com/photos/91252560@N00/3924764461', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    id: 'harvest', name: 'Potluck', from: '#F9EBC8', to: '#F4DFA5', photo: '/covers/harvest.jpg', pos: { x: 50, y: 48 },
+    credit: { title: 'Hands cutting a pie at the table', author: 'Hanin Abouzeid', license: 'Unsplash License', source: 'https://unsplash.com/illustrations/hands-cutting-a-pie-with-autumn-decorations-ojZlv9jBkoo' },
   },
   {
-    // a board game on a coffee table, snacks beside it
-    id: 'evening', name: 'Game night', from: '#EADFF2', to: '#DCCBEA', photo: '/covers/evening.jpg', pos: { x: 45, y: 52 },
-    credit: { title: 'Games night: Revolution!', author: 'wetwebwork', source: 'https://www.flickr.com/photos/82832950@N00/17105058310', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    id: 'evening', name: 'Game night', from: '#EADFF2', to: '#DCCBEA', photo: '/covers/evening.jpg', pos: { x: 50, y: 48 },
+    credit: { title: 'Four colorful mottled dice', author: 'wouilson', license: 'CC0', source: 'https://freesvg.org/four-colorful-mottled-dice' },
   },
   {
-    // two cups and two pairs of hands across a table
-    id: 'garden', name: 'Coffee catch-up', from: '#D9EEE5', to: '#BFE0CF', photo: '/covers/garden.jpg', pos: { x: 55, y: 58 },
-    credit: { title: 'Hands On', author: 'flossyflotsam', source: 'https://www.flickr.com/photos/8260474@N07/6956425677', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    id: 'garden', name: 'Coffee catch-up', from: '#D9EEE5', to: '#BFE0CF', photo: '/covers/garden.jpg', pos: { x: 50, y: 54 },
+    credit: { title: 'Pink cup of steaming coffee', author: 'Yobany', license: 'Unsplash License', source: 'https://unsplash.com/illustrations/pink-cup-of-steaming-coffee-on-a-saucer-Wr6bbzlPWpE' },
   },
   {
-    // a home-made cake with mismatched candles
-    id: 'party', name: 'Birthday', from: '#F9E0E3', to: '#F3C9CF', photo: '/covers/party.jpg', pos: { x: 55, y: 62 },
-    credit: { title: 'Tie-Dye cake lit', author: 'moonlightbulb', source: 'https://www.flickr.com/photos/24532534@N02/6113882554', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    id: 'party', name: 'Birthday', from: '#F9E0E3', to: '#F3C9CF', photo: '/covers/party.jpg', pos: { x: 50, y: 38 },
+    credit: { title: 'Pink cake with three candles', author: 'OpenClipart', license: 'CC0', source: 'https://freesvg.org/pink-frosted-cake-with-cream-drip-and-lit-candles' },
   },
   {
-    // the back rows at a meetup talk
-    id: 'city', name: 'Conference', from: '#EEE9E0', to: '#E0D8C9', photo: '/covers/city.jpg', pos: { x: 62, y: 62 },
-    credit: { title: 'Agile London Meetup, May 2018', author: 'gdsteam', source: 'https://www.flickr.com/photos/93332172@N03/27280521477', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+    id: 'city', name: 'Conference', from: '#EEE9E0', to: '#E0D8C9', photo: '/covers/city.jpg', pos: { x: 50, y: 48 },
+    credit: { title: 'People talking', author: 'Ron_Hoekstra', license: 'Pixabay License', source: 'https://pixabay.com/vectors/people-discussion-group-talking-9191086/' },
   },
 ]
 
-/** The CC BY credit for a preset photo: its title and who took it, then the licence
- *  and that it was changed, unless a list says those once above (`short`). Plain
- *  links in the dim ink, for a line under a picture. */
-export function CoverCredit({ preset, lead = 'Photo', short = false }: { preset: CoverPreset; lead?: string; short?: boolean }) {
-  const { title, author, source, license, licenseUrl } = preset.credit
+/** The quiet credit for a preset illustration: every source here (CC0, the
+ *  Unsplash License, the Pixabay License) asks for no attribution, so this
+ *  line is good practice, not a requirement. `short` drops the licence word
+ *  for a tighter single line. Plain link in the dim ink, for a line under a
+ *  picture or inside a small popover. */
+export function CoverCredit({ preset, lead = 'Illustration', short = false }: { preset: CoverPreset; lead?: string; short?: boolean }) {
+  const { title, author, license, source } = preset.credit
   return (
     <span>
-      {lead}: <a href={source} target="_blank" rel="noopener noreferrer" className={CREDIT_LINK}>{title}</a> by {author}
-      {!short && <>, <a href={licenseUrl} target="_blank" rel="noopener noreferrer license" className={CREDIT_LINK}>{license}</a>, cropped and toned</>}
+      {lead}: <a href={source} target="_blank" rel="noopener noreferrer" className={CREDIT_LINK}>{title}</a>, {author}
+      {!short && <>, {license}</>}
     </span>
   )
 }

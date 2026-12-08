@@ -4,6 +4,7 @@ import "./globals.css";
 import { Providers } from "./providers";
 import { AlertSounds } from "@/components/AlertSounds";
 import { BackendSync } from "@/components/BackendSync";
+import { IdleTimeout } from "@/components/IdleTimeout";
 import { LeaveGuard } from "@/components/LeaveGuard";
 import { NoticeRail } from "@/components/NoticeRail";
 import { RouteTrail } from "@/components/RouteTrail";
@@ -65,6 +66,7 @@ export default function RootLayout({
           <NoticeRail />
           <RouteTrail />
           <LeaveGuard />
+          <IdleTimeout />
           {children}
         </Providers>
         <SiteAnalytics />
