@@ -39,7 +39,11 @@ export default function TemplatesPage() {
             <PhotoFrame key={t.key} tilt={0} tape={false} pad={look.pad} className="h-full [&>div]:flex [&>div]:h-full [&>div]:flex-col">
                 <Link href={`/create?template=${t.key}`} className="group flex flex-1 flex-col">
                   <div className="relative mb-3">
-                    <Cover src={t.src} from={t.from} to={t.to} className="h-[104px]" rounded="rounded-lg" />
+                    {/* taller than a plain card cover (closer to the plan header's own
+                        frame): these presets are a single real illustration, not a flat
+                        scene, so a thin band crops out the point of the picture — the
+                        watermelon on the picnic table, the cups beside the candle */}
+                    <Cover src={t.src} from={t.from} to={t.to} className="h-[170px] sm:h-[190px] lg:h-[214px]" rounded="rounded-lg" />
                     <Keepsake look={look} />
                     {preset && <CoverCreditMark preset={preset} />}
                   </div>
