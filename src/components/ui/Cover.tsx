@@ -54,7 +54,7 @@ export const COVER_PRESETS: CoverPreset[] = [
     credit: { title: 'Pink cup of steaming coffee', author: 'Yobany', license: 'Unsplash License', source: 'https://unsplash.com/illustrations/pink-cup-of-steaming-coffee-on-a-saucer-Wr6bbzlPWpE' },
   },
   {
-    id: 'party', name: 'Birthday', from: '#F9E0E3', to: '#F3C9CF', photo: '/covers/party.jpg', pos: { x: 50, y: 38 },
+    id: 'party', name: 'Birthday', from: '#F9E0E3', to: '#F3C9CF', photo: '/covers/party.jpg', pos: { x: 50, y: 46 },
     credit: { title: 'Pink cake with three candles', author: 'OpenClipart', license: 'CC0', source: 'https://freesvg.org/pink-frosted-cake-with-cream-drip-and-lit-candles' },
   },
   {
