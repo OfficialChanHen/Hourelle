@@ -13,6 +13,7 @@ import { forgetPlan } from './plan'
 import type { PersonColor } from './colors'
 import { cleanFace, type Face } from './faces'
 import { passwordProblem } from './password'
+import { birthYearProblem, cleanBirthYear } from './birth-year'
 import { cleanUsualWeek, type UsualWeek } from './usual-week'
 import { APP_NAME } from '@/lib/brand'
 import { localPath } from './local-path'
@@ -246,7 +247,7 @@ export async function emailHasAccount(email: string): Promise<boolean> {
   return !error && data === true
 }
 
-export async function signUpWithEmail(email: string, password: string, name: string): Promise<string | null> {
+export async function signUpWithEmail(email: string, password: string, name: string, birthYear: string): Promise<string | null> {
   if (!backendOn) return 'Sign-up needs a backend. Add your Supabase keys to .env.local.'
   // one account per email, whichever door made it. Supabase refuses a second one
   // too, but with confirmation emails on it hides the refusal behind a pretend
@@ -254,12 +255,14 @@ export async function signUpWithEmail(email: string, password: string, name: str
   if (await emailHasAccount(email)) return EMAIL_TAKEN
   const weak = passwordProblem(password)
   if (weak) return weak
+  const young = birthYearProblem(birthYear)
+  if (young) return young
   const { data, error } = await supabase!.auth.signUp({
     email: email.trim().toLowerCase(),
     password,
     // `data` becomes raw_user_meta_data on the new auth.users row, which is where
-    // the handle_new_user trigger reads the display name from
-    options: { data: { name: name.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback` },
+    // the handle_new_user trigger reads the display name (and birth year) from
+    options: { data: { name: name.trim(), birth_year: Number(cleanBirthYear(birthYear)) }, emailRedirectTo: `${window.location.origin}/auth/callback` },
   })
   if (error) return /already|exists|registered/i.test(error.message) ? EMAIL_TAKEN : error.message
   // the pretend success: a user with no identities is how Supabase says "taken"

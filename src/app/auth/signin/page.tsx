@@ -14,6 +14,7 @@ import { verifyHref } from '@/lib/verify-code'
 import { LegalGate, LegalSheet } from '@/components/LegalGate'
 import { LEGAL_VERSION, type LegalKey } from '@/content/legal'
 import { passwordOk } from '@/lib/password'
+import { birthYearProblem, cleanBirthYear } from '@/lib/birth-year'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { PasswordRules } from '@/components/ui/PasswordRules'
 import { Wordmark } from '@/components/ui/Wordmark'
@@ -97,6 +98,7 @@ function SignInForm() {
   // a document opened from the "By continuing" line, over the form
   const [reading, setReading] = useState<LegalKey | null>(null)
   const [name, setName] = useState('')
+  const [birthYear, setBirthYear] = useState('')
   const [email, setEmail] = useState(() => params.get('email') ?? '')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -149,8 +151,10 @@ function SignInForm() {
 
     if (mode === 'up') {
       if (!legalOk) { setError('Tick both boxes first: the Privacy Policy and the Terms and Conditions.'); setBusy(null); return }
+      const young = birthYearProblem(birthYear)
+      if (young) { setError(young); setBusy(null); return }
       recordLegalAcceptance(LEGAL_VERSION)
-      const err = await signUpWithEmail(email.trim(), password, name)
+      const err = await signUpWithEmail(email.trim(), password, name, birthYear)
       if (err) { setError(err); setBusy(null); return }
       // with email confirmation on, sign-up returns no session and the account is
       // only real once the link is clicked; with it off, we are already signed in
@@ -182,7 +186,7 @@ function SignInForm() {
   const canSubmit =
     mode === 'forgot' ? !!email.trim()
       : mode === 'in' ? !!email.trim() && password.length > 0
-        : !!email.trim() && !!name.trim() && strong && confirm === password && legalOk
+        : !!email.trim() && !!name.trim() && strong && confirm === password && legalOk && !birthYearProblem(birthYear)
 
   const copy = COPY[mode]
   // sign-up opens on the two documents alone, so the boxes come before anything else
@@ -223,6 +227,13 @@ function SignInForm() {
                     id="signin-name" type="text" autoComplete="name" value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="mb-1 h-11 rounded-[10px] border border-border bg-s0 px-3.5 text-[14px] outline-none focus:border-accent"
+                  />
+
+                  <label htmlFor="signin-birth-year" className="text-[12.5px] font-semibold text-dim">Year you were born</label>
+                  <input
+                    id="signin-birth-year" type="text" inputMode="numeric" autoComplete="bday-year" value={birthYear}
+                    onChange={(e) => setBirthYear(cleanBirthYear(e.target.value))} placeholder="1994"
+                    className="mb-1 h-11 rounded-[10px] border border-border bg-s0 px-3.5 text-[14px] outline-none placeholder:text-faint focus:border-accent"
                   />
                 </>
               )}
