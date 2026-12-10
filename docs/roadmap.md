@@ -93,4 +93,5 @@ All migrations are applied; what's left is dashboard/env config, last checked 20
 - Help clips / README screenshots: last refreshed from the live site 2026-10-07; due again given everything shipped above.
 - Name decision (Timeld vs Hourelle) still open; flipping it means `src/lib/brand.ts`, the domain, mail sender and README.
 - Small faces still look soft at grid size on 1x desktop even after the pixel-snap fix (v2.9.1) — may need simplified small-size artwork, not just a scaled-down big face.
+- Preset covers (`public/covers/*`, `COVER_PRESETS` in `Cover.tsx`): shipped as credited stock illustrations baked onto a wide 1920x800 frame with a blurred ambient background filling the sides (2026-12-10). Good enough to ship, not the final look — worth a polish or redesign pass later (hand-drawn in the app's own style, or art-directed rather than stock-picked).
 - React-compiler lint errors noted 2026-10-07 (setState in effects, refs read during render) — not reverified this pass; clear file-by-file as each is touched.

@@ -18,12 +18,11 @@ import { daysUntil, daysUntilLabel, dateRangeText, confirmedSlotText, eventTabFo
 import { PHASE_BADGE, PHASE_TINT } from './LifecycleStrip'
 import { answeredLine, goingLine } from '@/lib/answers'
 import { coverFor } from '@/lib/cover-kind'
+import { CARD_COVER_H } from '@/lib/cover-shapes'
 
-/** The cover height every event card wears, here and on the landing page. */
-export const CARD_COVER_H = 'h-[120px]'
-
-// the default cover lives in lib/cover-kind, where the server can draw it too
-export { coverFor }
+// the default cover lives in lib/cover-kind, where the server can draw it too; the
+// card height lives in lib/cover-shapes, where a server component can read it too
+export { coverFor, CARD_COVER_H }
 
 // stops a click on an in-card action from following the card's own link
 function asAction(fn: () => void) {
