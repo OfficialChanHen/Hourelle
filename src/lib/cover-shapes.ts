@@ -13,6 +13,12 @@
      1024px), the one upright crop in the app */
 export type CoverShape = { w: number; h: number }
 
+/** The cover height every event card wears — the Plans and Demos shelves, Home, the
+ *  landing page's demos, and the Templates gallery, so a template reads as the same
+ *  object as the plan it becomes. A plain export (not a component), so it can be
+ *  read from a server component too — keep it out of any 'use client' file. */
+export const CARD_COVER_H = 'h-[120px]'
+
 export function coverShapes(vw: number): { home: CoverShape; homeSmall: CoverShape | null; card: CoverShape; page: CoverShape; row: CoverShape } {
   const home = vw < 640 ? vw - 68 : vw < 768 ? 460 : vw < 1024 ? Math.min(460, 0.545 * vw - 70) : Math.min(573, 0.54 * vw - 79)
   const homeSmall = vw < 1024 ? null : { w: vw < 1280 ? 372 : 392, h: 84 }

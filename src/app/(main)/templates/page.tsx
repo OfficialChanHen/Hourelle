@@ -6,6 +6,7 @@ import { PhotoFrame } from '@/components/ui/PhotoFrame'
 import { Keepsake, shelfLooks } from '@/components/ui/Keepsake'
 import { ShelfHeader } from '@/components/ui/ShelfHeader'
 import { FaceSticker } from '@/components/ui/FaceSticker'
+import { CARD_COVER_H } from '@/lib/cover-shapes'
 
 // each template dresses as the event it becomes: its own cover in a hand-laid frame,
 // lying straight. No faces: nobody is invited to a template yet. Ordered by how often
@@ -39,11 +40,9 @@ export default function TemplatesPage() {
             <PhotoFrame key={t.key} tilt={0} tape={false} pad={look.pad} className="h-full [&>div]:flex [&>div]:h-full [&>div]:flex-col">
                 <Link href={`/create?template=${t.key}`} className="group flex flex-1 flex-col">
                   <div className="relative mb-3">
-                    {/* taller than a plain card cover (closer to the plan header's own
-                        frame): these presets are a single real illustration, not a flat
-                        scene, so a thin band crops out the point of the picture — the
-                        watermelon on the picnic table, the cups beside the candle */}
-                    <Cover src={t.src} from={t.from} to={t.to} className="h-[170px] sm:h-[190px] lg:h-[214px]" rounded="rounded-lg" />
+                    {/* the same height as a card on the Plans and Demos shelves, so a
+                        template reads as the same object everywhere */}
+                    <Cover src={t.src} from={t.from} to={t.to} className={CARD_COVER_H} rounded="rounded-lg" />
                     <Keepsake look={look} />
                     {preset && <CoverCreditMark preset={preset} />}
                   </div>
@@ -63,7 +62,7 @@ export default function TemplatesPage() {
         {/* the way out of every template gallery: an empty frame, waiting for your own */}
         <PhotoFrame tilt={0} tape={false} className="h-full [&>div]:flex [&>div]:h-full [&>div]:flex-col">
           <Link href="/create" className="group flex flex-1 flex-col">
-            <div className="mb-3 grid h-[104px] place-items-center rounded-lg border-2 border-dashed border-border2">
+            <div className={`mb-3 grid place-items-center rounded-lg border-2 border-dashed border-border2 ${CARD_COVER_H}`}>
               <FaceSticker size={64} tilt={-6} flippable={false} />
             </div>
             <div className="flex flex-1 flex-col px-1 pb-1">
